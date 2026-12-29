@@ -1,0 +1,23 @@
+{
+  "course_slug": "ai-energy-cooling-grid",
+  "title": "AI Data Center Power, Cooling & Grid Physics from First Principles",
+  "sources": [
+    {
+      "file": "energy-cooling-grid-pillars-digest.md",
+      "sha256": "7316672d1fc4240093dd47c298a4d33ff0584e7d578014b0b289619b86f7d137",
+      "bytes": 5112,
+      "pillars": 4,
+      "verified_references": 8,
+      "anchors": [
+        "LBNL 2024 U.S. Data Center Energy Usage Report (https://eta.lbl.gov/publications/2024-lbnl-data-center-energy-usage-report)",
+        "IEA Electricity 2024 & Energy and AI Reports (https://www.iea.org/)",
+        "OCP High-Voltage 800V DC Rack Power & Liquid Cooling Specifications (https://www.opencompute.org/)",
+        "ASHRAE TC 9.9 Thermal Guidelines for Data Processing Environments",
+        "NERC Long-Term Reliability Assessment (Grid Frequency, Inertia & Large-Load Ramp Rates)",
+        "EPRI DCFlex (Data Center Flexibility & Grid-Interactive Compute)",
+        "NVIDIA GB200 NVL72 / Direct-to-Chip Liquid Cooling Thermal Architecture Brief",
+        "U.S. DOE Powering AI & Data Center Infrastructure Report (2024)"
+      ]
+    }
+  ]
+}

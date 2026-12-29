@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AI Power, Cooling &amp; Grid Physics — Mastery Check</title>
+<link rel="stylesheet" href="s2s/kit/s2s-tokens.css"/>
+<style>
+  @font-face { font-family:"Fraunces"; src:url("s2s/fonts/fraunces-latin-400-normal.woff2") format("woff2"); font-weight:400; font-style:normal; font-display:swap; }
+  @font-face { font-family:"Fraunces"; src:url("s2s/fonts/fraunces-latin-400-italic.woff2") format("woff2"); font-weight:400; font-style:italic; font-display:swap; }
+  @font-face { font-family:"Inter Tight"; src:url("s2s/fonts/inter-tight-latin-400-normal.woff2") format("woff2"); font-weight:400; font-style:normal; font-display:swap; }
+  @font-face { font-family:"Inter Tight"; src:url("s2s/fonts/inter-tight-latin-500-normal.woff2") format("woff2"); font-weight:500; font-style:normal; font-display:swap; }
+  @font-face { font-family:"JetBrains Mono"; src:url("s2s/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); font-weight:400; font-style:normal; font-display:swap; }
+  @font-face { font-family:"JetBrains Mono"; src:url("s2s/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); font-weight:500; font-style:normal; font-display:swap; }
+
+  :root {
+    --p2c-page:#f4ede1; --p2c-paper:#fbf8f2; --p2c-sand:#ece4d5; --p2c-line:#dccfba;
+    --p2c-ink:#211a16; --p2c-esp:#3a2e26; --p2c-esp-2:#4a3a2f; --p2c-mute:#54493f;
+    --p2c-rust:#9b4019; --p2c-peach:#e3b98f; --p2c-peach-deep:#c48446; --p2c-tint:#f5e6d3;
+    --p2c-mid:#8f7d69; --p2c-on-dark:#f4ede1; --p2c-on-dark-mute:#c9b8a2;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--p2c-page); color:var(--p2c-ink); font-family:"Inter Tight",system-ui,sans-serif; line-height:1.58; overflow-x:hidden; }
+  .s2s-wrap { max-width:960px; margin:0 auto; padding:30px 24px 64px; }
+  .s2s-nav { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--p2c-line); font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--p2c-mute); }
+  .s2s-nav-brand { font-weight:500; letter-spacing:0.04em; color:var(--p2c-esp); }
+  .s2s-nav-links { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; }
+  .s2s-nav a { color:var(--p2c-rust); text-decoration:none; font-weight:500; }
+  .s2s-nav a:hover { text-decoration:underline; text-underline-offset:3px; }
+  .s2s-nav a.s2s-nav-active { color:var(--p2c-esp); background:var(--p2c-tint); border:1px solid var(--p2c-line); padding:3px 9px; border-radius:999px; }
+
+  .s2s-hero { padding:26px 0 20px; border-bottom:2px solid var(--p2c-esp); }
+  .s2s-kicker { font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--p2c-rust); font-weight:500; }
+  .s2s-hero h1 { font-family:"Fraunces",Georgia,serif; font-weight:400; font-size:clamp(28px,4vw,40px); line-height:1.12; margin:8px 0 8px; color:var(--p2c-esp); }
+  .s2s-sub { font-family:"Fraunces",Georgia,serif; font-size:17.5px; color:var(--p2c-mute); margin:0; line-height:1.42; max-width:760px; }
+
+  .quiz-shell { margin-top:24px; }
+  .quiz-meta { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--p2c-mute); }
+  .quiz-meta strong { color:var(--p2c-esp); font-weight:500; }
+  .quiz-progress { display:grid; grid-template-columns:repeat(8,1fr); gap:6px; margin-bottom:20px; }
+  .quiz-seg { height:8px; border-radius:4px; background:var(--p2c-sand); border:1px solid var(--p2c-line); transition:background 0.2s ease, border-color 0.2s ease; }
+  .quiz-seg.is-current { background:var(--p2c-peach); border-color:var(--p2c-esp); }
+  .quiz-seg.is-right { background:var(--p2c-esp); border-color:var(--p2c-esp); }
+  .quiz-seg.is-wrong { background:var(--p2c-rust); border-color:var(--p2c-rust); }
+
+  .quiz-card { background:var(--p2c-paper); border:1px solid var(--p2c-line); border-radius:12px; padding:26px 28px; }
+  .quiz-card-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+  .quiz-wall-pill { font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--p2c-esp); background:var(--p2c-sand); border:1px solid var(--p2c-line); padding:3px 10px; border-radius:999px; }
+  .quiz-ch-tag { font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--p2c-mute); }
+  .quiz-q { font-family:"Fraunces",Georgia,serif; font-weight:400; font-size:clamp(20px,2.6vw,25px); line-height:1.3; color:var(--p2c-esp); margin:0 0 20px; }
+
+  .quiz-opts { display:flex; flex-direction:column; gap:10px; }
+  .quiz-opt { appearance:none; width:100%; text-align:left; display:flex; align-items:flex-start; gap:14px; padding:14px 16px; border-radius:9px; border:1.5px solid var(--p2c-line); background:var(--p2c-paper); color:var(--p2c-ink); font-family:"Inter Tight",system-ui,sans-serif; font-size:15.5px; line-height:1.45; cursor:pointer; transition:border-color 0.15s ease, background 0.15s ease; }
+  .quiz-opt:hover:not(:disabled) { border-color:var(--p2c-rust); background:var(--p2c-page); }
+  .quiz-opt:focus-visible { outline:2px solid var(--p2c-rust); outline-offset:2px; }
+  .quiz-opt:disabled { cursor:default; }
+  .quiz-opt-key { flex:0 0 28px; height:28px; border-radius:6px; background:var(--p2c-sand); border:1px solid var(--p2c-line); display:flex; align-items:center; justify-content:center; font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:500; color:var(--p2c-esp); margin-top:1px; }
+  .quiz-opt-txt { flex:1 1 auto; min-width:0; }
+  .quiz-opt-badge { flex:0 0 auto; font-family:"JetBrains Mono",monospace; font-size:11px; font-weight:500; padding:3px 8px; border-radius:999px; text-transform:uppercase; letter-spacing:0.05em; display:none; }
+
+  .quiz-opt.is-right-pick { border-color:var(--p2c-esp); background:var(--p2c-sand); }
+  .quiz-opt.is-right-pick .quiz-opt-key { background:var(--p2c-esp); color:var(--p2c-on-dark); border-color:var(--p2c-esp); }
+  .quiz-opt.is-right-pick .quiz-opt-badge { display:inline-block; background:var(--p2c-esp); color:var(--p2c-peach); }
+
+  .quiz-opt.is-right-reveal { border-color:var(--p2c-esp); background:var(--p2c-sand); }
+  .quiz-opt.is-right-reveal .quiz-opt-key { background:var(--p2c-esp); color:var(--p2c-peach); border-color:var(--p2c-esp); }
+  .quiz-opt.is-right-reveal .quiz-opt-badge { display:inline-block; background:var(--p2c-peach); color:var(--p2c-esp); }
+
+  .quiz-opt.is-wrong-pick { border-color:var(--p2c-rust); background:var(--p2c-tint); }
+  .quiz-opt.is-wrong-pick .quiz-opt-key { background:var(--p2c-rust); color:var(--p2c-paper); border-color:var(--p2c-rust); }
+  .quiz-opt.is-wrong-pick .quiz-opt-badge { display:inline-block; background:var(--p2c-rust); color:var(--p2c-paper); }
+
+  .quiz-opt.is-dim { opacity:0.62; }
+
+  .quiz-fb { margin-top:20px; padding:18px 20px; border-radius:10px; border:1px solid var(--p2c-line); border-left:4px solid var(--p2c-esp); background:var(--p2c-sand); display:none; }
+  .quiz-fb.is-visible { display:block; }
+  .quiz-fb.is-wrong { border-left-color:var(--p2c-rust); background:var(--p2c-tint); }
+  .quiz-fb-head { font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:0.07em; text-transform:uppercase; font-weight:500; color:var(--p2c-esp); margin-bottom:8px; }
+  .quiz-fb.is-wrong .quiz-fb-head { color:var(--p2c-rust); }
+  .quiz-fb p { margin:0 0 10px; font-size:14.8px; color:var(--p2c-ink); line-height:1.52; }
+  .quiz-fb p strong { color:var(--p2c-esp); }
+  .quiz-fb-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-top:14px; padding-top:12px; border-top:1px solid var(--p2c-line); }
+  .quiz-fb-links { display:flex; flex-wrap:wrap; gap:10px; }
+
+  .s2s-btn { display:inline-flex; align-items:center; justify-content:center; padding:10px 16px; border-radius:6px; font-family:"JetBrains Mono",monospace; font-size:12px; text-decoration:none; font-weight:500; cursor:pointer; border:1.5px solid transparent; transition:background 0.15s ease, border-color 0.15s ease; }
+  .s2s-btn-dark { background:var(--p2c-esp); color:var(--p2c-paper); border-color:var(--p2c-esp); }
+  .s2s-btn-dark:hover { background:var(--p2c-esp-2); }
+  .s2s-btn-outline { background:var(--p2c-paper); color:var(--p2c-esp); border-color:var(--p2c-line); }
+  .s2s-btn-outline:hover { border-color:var(--p2c-rust); color:var(--p2c-rust); }
+
+  .score-shell { display:none; margin-top:24px; }
+  .score-shell.is-visible { display:block; }
+  .score-band { background:var(--p2c-esp); color:var(--p2c-on-dark); border-radius:12px; padding:26px 28px; border:1px solid var(--p2c-esp-2); }
+  .score-band .s2s-kicker { color:var(--p2c-peach); }
+  .score-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:16px; margin-top:8px; }
+  .score-big { font-family:"Fraunces",Georgia,serif; font-size:clamp(38px,5vw,54px); line-height:1; color:var(--p2c-peach); font-variant-numeric:tabular-nums; }
+  .score-verdict { font-family:"Fraunces",Georgia,serif; font-size:22px; color:var(--p2c-on-dark); margin:10px 0 6px; font-weight:400; }
+  .score-desc { color:var(--p2c-on-dark-mute); font-size:15px; margin:0; max-width:680px; }
+
+  .wall-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:20px; }
+  .wall-card { background:var(--p2c-paper); border:1px solid var(--p2c-line); border-radius:10px; padding:16px 18px; }
+  .wall-card.is-weak { border-left:4px solid var(--p2c-rust); }
+  .wall-card.is-strong { border-left:4px solid var(--p2c-esp); }
+  .wall-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+  .wall-name { font-family:"Fraunces",Georgia,serif; font-size:17.5px; color:var(--p2c-esp); }
+  .wall-pill { font-family:"JetBrains Mono",monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .wall-pill.is-strong { background:var(--p2c-esp); color:var(--p2c-peach); }
+  .wall-pill.is-weak { background:var(--p2c-tint); color:var(--p2c-rust); border:1px solid var(--p2c-rust); }
+  .wall-bar-track { height:10px; background:var(--p2c-sand); border:1px solid var(--p2c-line); border-radius:4px; overflow:hidden; margin-bottom:10px; }
+  .wall-bar-fill { height:100%; }
+  .wall-bar-fill.is-strong { background:var(--p2c-esp); }
+  .wall-bar-fill.is-weak { background:var(--p2c-rust); }
+  .wall-links { font-family:"JetBrains Mono",monospace; font-size:11.5px; display:flex; flex-wrap:wrap; gap:10px; }
+  .wall-links a { color:var(--p2c-rust); text-decoration:none; }
+  .wall-links a:hover { text-decoration:underline; text-underline-offset:3px; }
+
+  .score-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+  footer { margin-top:34px; padding-top:14px; border-top:1px solid var(--p2c-line); font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--p2c-mute); line-height:1.55; }
+
+  @media (max-width:720px) {
+    .s2s-wrap { padding:20px 16px 48px; }
+    .quiz-card { padding:18px 16px; }
+    .wall-grid { grid-template-columns:1fr; }
+    .quiz-opt { padding:12px; gap:10px; font-size:14.8px; }
+  }
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<div class="s2s-wrap">
+  <nav class="s2s-nav" aria-label="Primary Navigation">
+    <span class="s2s-nav-brand">AI POWER, COOLING &amp; GRID PHYSICS</span>
+    <div class="s2s-nav-links">
+      <a href="index.html">Overview</a>
+      <a href="whitepaper.html">Whitepaper</a>
+      <a href="deck.html">Keynote Deck</a>
+      <a href="playground.html">Interactive Lab</a>
+      <a href="quiz.html" class="s2s-nav-active" aria-current="page">Mastery Check</a>
+      <a href="sources.html">Sources</a>
+      <a href="briefing.html">Audio Brief</a>
+      <a href="cheatsheet.html">Cheat Sheet</a>
+    </div>
+  </nav>
+
+  <header class="s2s-hero">
+    <div class="s2s-kicker">FIRST-PRINCIPLES MASTERY CHECK · 8 REAL-WORLD SCENARIOS</div>
+    <h1>Energy, Cooling &amp; Grid Physics Mastery Check</h1>
+    <p class="s2s-sub"><em>Test your grasp of squared-current copper losses, 40-kilowatt air ceilings, megawatt grid buffers, and honest water accounting across Chapters 02 through 09.</em></p>
+  </header>
+
+  <main>
+    <section class="quiz-shell" id="quiz-shell" aria-label="Interactive Mastery Check">
+      <div class="quiz-meta">
+        <span>Scenario <strong id="q-num">1</strong> of <strong>8</strong></span>
+        <span>Score: <strong id="q-score">0</strong> / <strong id="q-answered">0</strong></span>
+      </div>
+      <div class="quiz-progress" id="q-progress" aria-label="Question Progress"></div>
+
+      <article class="quiz-card">
+        <div class="quiz-card-top">
+          <span class="quiz-wall-pill" id="q-wall">Copper Losses and High-Voltage Racks</span>
+          <span class="quiz-ch-tag" id="q-ch">Chapter 02</span>
+        </div>
+        <h2 class="quiz-q" id="q-text">Loading scenario...</h2>
+        <div class="quiz-opts" id="q-opts" role="group" aria-label="Answer Choices"></div>
+
+        <div class="quiz-fb" id="q-fb" aria-live="polite">
+          <div class="quiz-fb-head" id="fb-head"></div>
+          <p id="fb-right"></p>
+          <p id="fb-wrong"></p>
+          <div class="quiz-fb-actions">
+            <div class="quiz-fb-links">
+              <a class="s2s-btn s2s-btn-outline" id="fb-ch-link" href="whitepaper.html#sec-02">Read Chapter 02</a>
+              <a class="s2s-btn s2s-btn-outline" href="playground.html">Try Interactive Lab</a>
+            </div>
+            <button type="button" class="s2s-btn s2s-btn-dark" id="btn-next">Next Scenario &rarr;</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="score-shell" id="score-shell" aria-label="First-Principles Mastery Scorecard">
+      <div class="score-band">
+        <div class="s2s-kicker">FIRST-PRINCIPLES MASTERY SCORECARD</div>
+        <div class="score-top">
+          <span class="score-big" id="sc-num">0 / 8</span>
+          <span class="s2s-kicker" id="sc-pct">0% MASTERED</span>
+        </div>
+        <h2 class="score-verdict" id="sc-verdict"></h2>
+        <p class="score-desc" id="sc-desc"></p>
+      </div>
+
+      <div class="wall-grid" id="sc-walls"></div>
+
+      <div class="score-actions">
+        <button type="button" class="s2s-btn s2s-btn-dark" id="btn-retake">Retake Mastery Check</button>
+        <a class="s2s-btn s2s-btn-outline" href="playground.html">Open Interactive Lab</a>
+        <a class="s2s-btn s2s-btn-outline" href="whitepaper.html">Review Full Whitepaper</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>Source Tracking note: review_status: "draft_awaiting_meaning_review" · claims_allowed: false · [Interactive Illustration] — Scenarios test first-principles physical reasoning from Chapters 02 through 09.</footer>
+</div>
+
+<script>
+(function() {
+  var QUESTIONS = [
+    {
+      wall: "Copper Losses and High-Voltage Racks",
+      chapter: "sec-02",
+      chapterLabel: "Chapter 02 · Copper Wire Heating",
+      q: "A server hall upgrades a rack from 50 kilowatts to 100 kilowatts while keeping the exact same low-voltage copper busbars, doubling electrical current. How does wasted heat inside those copper bars change?",
+      options: [
+        "Wasted heat rises roughly four times, because resistive copper heating grows with the square of electrical current.",
+        "Wasted heat rises roughly twice, because copper wire losses increase in a flat straight line with current.",
+        "Wasted heat stays unchanged, because short copper busbars inside a cabinet carry electricity with almost zero resistance.",
+        "Wasted heat drops by half, because warmer copper conducts electrical current more freely."
+      ],
+      correct: 0,
+      whyRight: "Wire heat loss equals resistance multiplied by current squared. Doubling current through the same copper bars quadruples wasted electricity and adds extra heat the cooling loop must remove.",
+      whyOthersFail: "Copper heating is never flat or zero at high rack currents, and warming metal actually raises resistance rather than lowering it."
+    },
+    {
+      wall: "Copper Losses and High-Voltage Racks",
+      chapter: "sec-03",
+      chapterLabel: "Chapter 03 · 54V to 800V Rack Power",
+      q: "Engineers upgrade a 120-kilowatt AI rack feed from 54 volts direct current to 800 volts direct current. What is the main physical payoff inside the server hall?",
+      options: [
+        "Current climbs nearly fifteenfold, requiring thicker copper bars to keep server shelves from stalling.",
+        "Copper weight doubles, because 800-volt racks must carry extra return conductors for every chip board.",
+        "Current drops nearly fifteenfold, slashing squared-current copper waste, shrinking busbar weight, and removing bulky power conversion steps.",
+        "Busbar heating stays identical, while higher voltage only speeds up chilled-water pumps outside the hall."
+      ],
+      correct: 2,
+      whyRight: "Power equals voltage times current. Raising rack voltage from 54 volts to 800 volts delivers the same 120 kilowatts with nearly fifteen times less current, cutting copper losses sharply and eliminating hot intermediate conversion stages.",
+      whyOthersFail: "Raising voltage cuts current rather than raising it, trims copper mass instead of doubling it, and directly slashes busbar heat inside the hall."
+    },
+    {
+      wall: "Air Ceilings and Direct Liquid Cooling",
+      chapter: "sec-04",
+      chapterLabel: "Chapter 04 · 40-kW Air Cooling Wall",
+      q: "An operator tries to cool a 90-kilowatt AI rack with cold room air alone by spinning cabinet fans twice as fast. Why does air cooling hit a hard wall above 40 kilowatts per rack?",
+      options: [
+        "Faster air overcools metal fins, causing frost buildup that blocks airflow between neighboring processors.",
+        "Air holds very little heat per liter, and doubling airflow speed takes roughly eight times more fan electricity while hot exhaust loops back into server intakes.",
+        "Fan electricity falls when blades spin faster, yet cold room air cannot travel across a standard server aisle.",
+        "Room air holds more heat per liter than water, but building noise rules forbid high-speed fans above 40 kilowatts."
+      ],
+      correct: 1,
+      whyRight: "Air is light and carries thousands of times less heat per liter than water. Because fan power scales with the cube of airflow speed, pushing air above 40 kilowatts wastes huge electricity and triggers hot-spot chip throttling.",
+      whyOthersFail: "Air holds far less heat than water, high-speed fans burn sharply more electricity rather than less, and dense AI racks fail from overheating rather than frost."
+    },
+    {
+      wall: "Air Ceilings and Direct Liquid Cooling",
+      chapter: "sec-05",
+      chapterLabel: "Chapter 05 · Cold Plates & Two-Phase Loops",
+      q: "A modern hall bolts thin metal cold plates straight onto each processor and pumps warm facility water through micro-channels. Why does this cool 120-kilowatt racks with far less chiller energy than room air?",
+      options: [
+        "Cold plates convert processor heat directly back into rack electricity, cutting total power draw in half.",
+        "Warm liquid loops eliminate the need for clean coolant chemistry or leak-free fittings, so pumps can run dry safely.",
+        "Piping water across a rack cools the entire warehouse air first, so server fans never need to spin.",
+        "Water carries thousands of times more heat per liter than air right at the silicon surface, letting warm outgoing liquid reject heat to outdoor dry coolers."
+      ],
+      correct: 3,
+      whyRight: "Direct liquid contact removes long air paths and uses water's high heat capacity right at the chip. Because the outgoing water is warm, facilities can reject heat outdoors without running energy-hungry chillers.",
+      whyOthersFail: "Cold plates move heat rather than turning it back into electricity, and clean coolant chemistry plus tight fittings are essential because starved plates trip chips in seconds."
+    },
+    {
+      wall: "Grid Frequency and Megawatt Buffers",
+      chapter: "sec-06",
+      chapterLabel: "Chapter 06 · Synchronized Megawatt Swings",
+      q: "Why does a synchronized AI training campus create a tougher stability risk for a regional electric grid than a steady aluminum smelter using the same average power?",
+      options: [
+        "AI training campuses only draw power after midnight, forcing utilities to shut down spinning turbines every morning.",
+        "Thousands of chips pause and restart in lockstep at training checkpoints, creating sudden tens-of-megawatt cliffs in milliseconds that shake grid frequency and voltage.",
+        "Aluminum smelters draw direct current while AI racks connect straight to bare high-voltage transmission towers.",
+        "AI racks drift downward by a few kilowatts each month, which confuses regional utility billing meters."
+      ],
+      correct: 1,
+      whyRight: "Electric grids must balance supply and demand every second around sixty cycles per second. Lockstep AI training barriers cause sharp millisecond power jumps and drops that can trip substation relays.",
+      whyOthersFail: "The stability danger comes from sub-second megawatt square waves during synchronized training steps, not slow monthly drift or overnight-only schedules."
+    },
+    {
+      wall: "Grid Frequency and Megawatt Buffers",
+      chapter: "sec-07",
+      chapterLabel: "Chapter 07 · Capacitors, Batteries & Pacing",
+      q: "A campus wants to absorb millisecond training bursts, bridge five-minute generator starts, and trim peak draw during a hot summer afternoon. Which layered plan matches each timescale?",
+      options: [
+        "Rack capacitors catch millisecond spikes, campus batteries bridge minutes, and flexible job pacing trims non-urgent draw during peak summer hours.",
+        "Slow diesel generators catch millisecond spikes, while small rack capacitors run the entire campus for several hours.",
+        "Spinning room air fans faster absorbs millisecond bursts, while shutting off cold-plate pumps bridges five-minute dips.",
+        "Disconnecting the substation breaker every ten seconds keeps regional alternating-current frequency locked at sixty cycles."
+      ],
+      correct: 0,
+      whyRight: "No single device covers every timescale. Capacitors handle milliseconds, battery yards bridge minutes while backup generators start, and grid-aware job pacing trims rare peak-afternoon emergencies.",
+      whyOthersFail: "Diesel generators are far too slow for millisecond swings, capacitors cannot power a hall for hours, and shutting off cooling pumps or tripping breakers causes outages."
+    },
+    {
+      wall: "Build Lead Times and Honest Water Accounting",
+      chapter: "sec-08",
+      chapterLabel: "Chapter 08 · Transformer & Grid Lead Times",
+      q: "A developer pours concrete and completes a prefab server hall in eighteen months, yet the site sits idle without electricity for years. What physical bottleneck sets the real opening calendar?",
+      options: [
+        "Chip factories require ten years of cross-county route surveys before shipping processors to a finished hall.",
+        "Copper busbars inside each rack must cure for four years before carrying 800-volt direct current safely.",
+        "Custom multi-hundred-ton substation transformers take three to five years to build, and new high-voltage transmission lines often take five to ten years to permit and construct.",
+        "Regional power meters take five years to calibrate for sixty-cycle alternating current inside a new county."
+      ],
+      correct: 2,
+      whyRight: "Server halls go up in one to two years, but custom electrical-steel transformers and cross-county transmission lines require multi-year factory queues, route permits, and utility impact studies.",
+      whyOthersFail: "Concrete halls, rack copper bars, and utility meters move on commercial schedules; heavy grid hardware and transmission queues are what stall unpowered campuses."
+    },
+    {
+      wall: "Build Lead Times and Honest Water Accounting",
+      chapter: "sec-09",
+      chapterLabel: "Chapter 09 · Honest Power & Water Accounting",
+      q: "A data center in a dry region advertises a very low building power overhead score. Why can that single number hide a heavy environmental cost?",
+      options: [
+        "Closed warm-water dry coolers evaporate far more local drinking water than open spray towers.",
+        "Building power overhead scores always double-count neighborhood district heating pipes as wasted electricity.",
+        "Closed direct-to-chip liquid loops cannot reject heat above thirty degrees, forcing operators to dump chilled water into rivers.",
+        "Open evaporative spray towers cut cooling electricity by evaporating millions of gallons of local fresh water, and the score ignores upstream water used at thermal power plants."
+      ],
+      correct: 3,
+      whyRight: "Chasing a single low power-overhead ratio with open spray towers trades electricity for hidden water depletion, while ignoring upstream generation water. Honest accounting reports electricity, full-chain water, and warm-water heat reuse side by side.",
+      whyOthersFail: "Closed warm-water dry coolers slash on-site evaporation rather than raising it, and 60-degree warm liquid exhaust is hot enough to feed neighborhood district heating pipes."
+    }
+  ];
+
+  var idx = 0;
+  var score = 0;
+  var results = [];
+  var locked = false;
+
+  var qShell = document.getElementById("quiz-shell");
+  var scShell = document.getElementById("score-shell");
+  var qNum = document.getElementById("q-num");
+  var qScore = document.getElementById("q-score");
+  var qAnswered = document.getElementById("q-answered");
+  var qProgress = document.getElementById("q-progress");
+  var qWall = document.getElementById("q-wall");
+  var qCh = document.getElementById("q-ch");
+  var qText = document.getElementById("q-text");
+  var qOpts = document.getElementById("q-opts");
+  var qFb = document.getElementById("q-fb");
+  var fbHead = document.getElementById("fb-head");
+  var fbRight = document.getElementById("fb-right");
+  var fbWrong = document.getElementById("fb-wrong");
+  var fbChLink = document.getElementById("fb-ch-link");
+  var btnNext = document.getElementById("btn-next");
+  var btnRetake = document.getElementById("btn-retake");
+
+  var KEYS = ["A", "B", "C", "D"];
+
+  function renderProgress() {
+    qProgress.innerHTML = "";
+    for (var i = 0; i < QUESTIONS.length; i++) {
+      var seg = document.createElement("div");
+      seg.className = "quiz-seg";
+      if (i < results.length) {
+        seg.className += results[i].correct ? " is-right" : " is-wrong";
+      } else if (i === idx) {
+        seg.className += " is-current";
+      }
+      qProgress.appendChild(seg);
+    }
+  }
+
+  function renderQuestion() {
+    locked = false;
+    var item = QUESTIONS[idx];
+    qNum.textContent = String(idx + 1);
+    qScore.textContent = String(score);
+    qAnswered.textContent = String(results.length);
+    qWall.textContent = item.wall;
+    qCh.textContent = item.chapterLabel;
+    qText.textContent = item.q;
+    qFb.className = "quiz-fb";
+    btnNext.innerHTML = idx === QUESTIONS.length - 1 ? "View Mastery Scorecard &rarr;" : "Next Scenario &rarr;";
+
+    qOpts.innerHTML = "";
+    item.options.forEach(function(optText, oIdx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quiz-opt";
+      btn.setAttribute("data-idx", String(oIdx));
+      btn.innerHTML =
+        '<span class="quiz-opt-key">' + KEYS[oIdx] + '</span>' +
+        '<span class="quiz-opt-txt">' + optText + '</span>' +
+        '<span class="quiz-opt-badge"></span>';
+      btn.addEventListener("click", function() { handlePick(oIdx); });
+      qOpts.appendChild(btn);
+    });
+    renderProgress();
+  }
+
+  function handlePick(choiceIdx) {
+    if (locked) return;
+    locked = true;
+    var item = QUESTIONS[idx];
+    var isCorrect = choiceIdx === item.correct;
+    if (isCorrect) score++;
+
+    results.push({
+      wall: item.wall,
+      chapter: item.chapter,
+      chapterLabel: item.chapterLabel,
+      correct: isCorrect
+    });
+
+    qScore.textContent = String(score);
+    qAnswered.textContent = String(results.length);
+
+    var buttons = qOpts.querySelectorAll(".quiz-opt");
+    for (var i = 0; i < buttons.length; i++) {
+      var b = buttons[i];
+      b.disabled = true;
+      var badge = b.querySelector(".quiz-opt-badge");
+      if (i === choiceIdx && isCorrect) {
+        b.className = "quiz-opt is-right-pick";
+        badge.textContent = "Right";
+      } else if (i === choiceIdx && !isCorrect) {
+        b.className = "quiz-opt is-wrong-pick";
+        badge.textContent = "Your Pick";
+      } else if (i === item.correct && !isCorrect) {
+        b.className = "quiz-opt is-right-reveal";
+        badge.textContent = "Right Answer";
+      } else {
+        b.className = "quiz-opt is-dim";
+      }
+    }
+
+    qFb.className = "quiz-fb is-visible" + (isCorrect ? "" : " is-wrong");
+    fbHead.textContent = isCorrect ? "RIGHT \u00b7 FIRST-PRINCIPLES PHYSICS HOLDS" : "HITS A WALL \u00b7 CHECK THE PHYSICAL MECHANISM";
+    fbRight.innerHTML = "<strong>Why the right choice holds:</strong> " + item.whyRight;
+    fbWrong.innerHTML = "<strong>Why the other choices hit a wall:</strong> " + item.whyOthersFail;
+    fbChLink.href = "whitepaper.html#" + item.chapter;
+    fbChLink.textContent = "Read " + item.chapterLabel.split(" · ")[0];
+    renderProgress();
+  }
+
+  function renderScorecard() {
+    qShell.style.display = "none";
+    scShell.className = "score-shell is-visible";
+
+    var pct = Math.round((score / QUESTIONS.length) * 100);
+    document.getElementById("sc-num").textContent = score + " / " + QUESTIONS.length;
+    document.getElementById("sc-pct").textContent = pct + "% MASTERED";
+
+    var verdict = document.getElementById("sc-verdict");
+    var desc = document.getElementById("sc-desc");
+    if (score >= 7) {
+      verdict.textContent = "Strong command of rack power, liquid cooling, grid buffers, and water accounting.";
+      desc.textContent = "You consistently spotted which physical link breaks first — and which engineering fix removes the bottleneck.";
+    } else if (score >= 5) {
+      verdict.textContent = "Solid footing, with a few physical walls worth reviewing.";
+      desc.textContent = "Check the highlighted walls below and jump straight to their chapters or the Interactive Lab to test 800-volt liquid racks live.";
+    } else {
+      verdict.textContent = "Good starting baseline — review the four root walls below and try again.";
+      desc.textContent = "Each missed scenario maps to a short plain-English chapter and a live slider check in the Interactive Lab.";
+    }
+
+    var wallMap = {};
+    var wallOrder = [];
+    results.forEach(function(r) {
+      if (!wallMap[r.wall]) {
+        wallMap[r.wall] = { right: 0, total: 0, chapters: [] };
+        wallOrder.push(r.wall);
+      }
+      wallMap[r.wall].total++;
+      if (r.correct) wallMap[r.wall].right++;
+      wallMap[r.wall].chapters.push({ id: r.chapter, label: r.chapterLabel.split(" · ")[0] });
+    });
+
+    var wallsEl = document.getElementById("sc-walls");
+    wallsEl.innerHTML = "";
+    wallOrder.forEach(function(wName) {
+      var w = wallMap[wName];
+      var isStrong = w.right === w.total;
+      var wPct = Math.round((w.right / w.total) * 100);
+      var card = document.createElement("div");
+      card.className = "wall-card " + (isStrong ? "is-strong" : "is-weak");
+      var linksHtml = w.chapters.map(function(c) {
+        return '<a href="whitepaper.html#' + c.id + '">Read ' + c.label + ' &rarr;</a>';
+      }).join("");
+      card.innerHTML =
+        '<div class="wall-head"><span class="wall-name">' + wName + '</span><span class="wall-pill ' + (isStrong ? "is-strong" : "is-weak") + '">' + (isStrong ? "Strong" : "Review") + ' \u00b7 ' + w.right + '/' + w.total + '</span></div>' +
+        '<div class="wall-bar-track"><div class="wall-bar-fill ' + (isStrong ? "is-strong" : "is-weak") + '" style="width:' + Math.max(wPct, 12) + '%"></div></div>' +
+        '<div class="wall-links">' + linksHtml + '</div>';
+      wallsEl.appendChild(card);
+    });
+  }
+
+  btnNext.addEventListener("click", function() {
+    if (idx < QUESTIONS.length - 1) {
+      idx++;
+      renderQuestion();
+    } else {
+      renderScorecard();
+    }
+  });
+
+  btnRetake.addEventListener("click", function() {
+    idx = 0;
+    score = 0;
+    results = [];
+    scShell.className = "score-shell";
+    qShell.style.display = "block";
+    renderQuestion();
+  });
+
+  renderQuestion();
+})();
+</script>
+<script src="s2s/kit/s2s-jump.js" defer></script>
+</body>
+</html>
